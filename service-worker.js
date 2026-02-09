@@ -3,7 +3,11 @@ const DEFAULT_SETTINGS = { includeDiffStats: true };
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'copy-link') return;
-  await executeCopy();
+  try {
+    await executeCopy();
+  } catch (error) {
+    console.error('[LinkSnap] Copy failed:', error);
+  }
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

@@ -206,18 +206,20 @@
       container.style.opacity = '0';
       document.body.appendChild(container);
 
-      const range = document.createRange();
-      range.selectNodeContents(container);
-      selection.removeAllRanges();
-      selection.addRange(range);
-
-      const ok = document.execCommand('copy');
-
-      selection.removeAllRanges();
-      for (const r of savedRanges) {
-        selection.addRange(r);
+      let ok = false;
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(container);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        ok = document.execCommand('copy');
+      } finally {
+        selection.removeAllRanges();
+        for (const r of savedRanges) {
+          selection.addRange(r);
+        }
+        container.remove();
       }
-      container.remove();
 
       if (!ok) throw new Error('execCommand copy failed');
     }
