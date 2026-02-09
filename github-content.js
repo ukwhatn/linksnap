@@ -78,27 +78,31 @@
       </svg>
     `;
 
-    button.addEventListener('click', async (e) => {
+    button.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      try {
-        chrome.runtime.sendMessage({ action: 'copy-link-from-button' });
+      const copyIcon = button.querySelector('.linksnap-icon-copy');
+      const checkIcon = button.querySelector('.linksnap-icon-check');
 
-        const copyIcon = button.querySelector('.linksnap-icon-copy');
-        const checkIcon = button.querySelector('.linksnap-icon-check');
-        copyIcon.style.display = 'none';
-        checkIcon.style.display = 'inline-block';
-        button.classList.add('linksnap-copy-btn--success');
+      chrome.runtime.sendMessage(
+        { action: 'copy-link-from-button' },
+        (response) => {
+          if (response?.success) {
+            copyIcon.style.display = 'none';
+            checkIcon.style.display = 'inline-block';
+            button.classList.add('linksnap-copy-btn--success');
 
-        setTimeout(() => {
-          copyIcon.style.display = '';
-          checkIcon.style.display = '';
-          button.classList.remove('linksnap-copy-btn--success');
-        }, 2000);
-      } catch (error) {
-        console.error('[LinkSnap] Copy button error:', error);
-      }
+            setTimeout(() => {
+              copyIcon.style.display = '';
+              checkIcon.style.display = '';
+              button.classList.remove('linksnap-copy-btn--success');
+            }, 2000);
+          } else {
+            console.error('[LinkSnap] Copy failed:', response?.error);
+          }
+        },
+      );
     });
 
     // PR番号 or Issue番号 span の後ろに配置
@@ -117,16 +121,18 @@
     document.addEventListener('turbo:render', handleNavigation);
     window.addEventListener('popstate', handleNavigation);
 
+    let debounceTimer = null;
     const observer = new MutationObserver(() => {
       if (location.href !== lastUrl) {
         lastUrl = location.href;
-        handleNavigation();
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(handleNavigation, 100);
       }
     });
 
     observer.observe(document.body, {
       childList: true,
-      subtree: true,
+      subtree: false,
     });
   }
 

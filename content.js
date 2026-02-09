@@ -33,11 +33,7 @@
       html = `<a href="${escapeHtml(url)}">${escapeHtml(title)}</a>`;
     }
 
-    const clipboardItem = new ClipboardItem({
-      'text/plain': new Blob([plainText], { type: 'text/plain' }),
-      'text/html': new Blob([html], { type: 'text/html' }),
-    });
-    await navigator.clipboard.write([clipboardItem]);
+    await writeToClipboard(plainText, html);
 
     showToast(plainText);
     return { success: true, plainText, html };
@@ -184,6 +180,34 @@
     if (titleMatch) return titleMatch[1];
 
     return pageTitle;
+  }
+
+  async function writeToClipboard(plainText, html) {
+    try {
+      const clipboardItem = new ClipboardItem({
+        'text/plain': new Blob([plainText], { type: 'text/plain' }),
+        'text/html': new Blob([html], { type: 'text/html' }),
+      });
+      await navigator.clipboard.write([clipboardItem]);
+    } catch {
+      // フォールバック: リッチテキストをDOM経由でコピー
+      const container = document.createElement('div');
+      container.innerHTML = html;
+      container.style.position = 'fixed';
+      container.style.left = '-9999px';
+      container.style.opacity = '0';
+      document.body.appendChild(container);
+
+      const range = document.createRange();
+      range.selectNodeContents(container);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+
+      document.execCommand('copy');
+      selection.removeAllRanges();
+      container.remove();
+    }
   }
 
   function escapeHtml(text) {

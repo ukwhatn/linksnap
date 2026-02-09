@@ -8,7 +8,9 @@ chrome.commands.onCommand.addListener(async (command) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'copy-link-from-button') {
-    executeCopy(sender.tab?.id).then(() => sendResponse({ success: true }));
+    executeCopy(sender.tab?.id)
+      .then(() => sendResponse({ success: true }))
+      .catch((error) => sendResponse({ success: false, error: error.message }));
     return true;
   }
 
