@@ -94,12 +94,70 @@ body {
 .header {
   padding: 16px 16px 12px;
   border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .header-brand {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* Copy Button */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform 0.1s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.copy-btn:hover {
+  background: var(--color-accent-hover);
+}
+
+.copy-btn:active {
+  transform: scale(0.96);
+}
+
+.copy-btn .copy-btn-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.copy-btn .copy-btn-icon-check {
+  display: none;
+}
+
+.copy-btn--success {
+  background: var(--color-success);
+}
+
+.copy-btn--success:hover {
+  background: var(--color-success);
+}
+
+.copy-btn--success .copy-btn-icon-copy {
+  display: none;
+}
+
+.copy-btn--success .copy-btn-icon-check {
+  display: block;
 }
 
 .header-logo {
