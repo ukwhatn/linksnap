@@ -34,8 +34,8 @@
   "commands": {
     "copy-link": {
       "suggested_key": {
-        "default": "Ctrl+Shift+C",
-        "mac": "MacCtrl+Shift+C"
+        "default": "Ctrl+Shift+L",
+        "mac": "MacCtrl+Shift+L"
       },
       "description": "ページリンクをコピー"
     }
