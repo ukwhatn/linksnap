@@ -30,7 +30,7 @@
     } else {
       const title = document.title;
       plainText = title;
-      html = `<a href="${escapeHtml(url)}">${escapeHtml(title)}</a>`;
+      html = buildLink(url, title);
     }
 
     await writeToClipboard(plainText, html);
@@ -69,7 +69,7 @@
     }
 
     const plainText = `#${prNumber} ${title}${diffStats}`;
-    const html = `<a href="${escapeHtml(baseUrl)}">${escapeHtml(plainText)}</a>`;
+    const html = buildLink(baseUrl, plainText);
 
     return { plainText, html };
   }
@@ -148,7 +148,7 @@
     const title = extractIssueTitle();
 
     const plainText = `#${issueNumber} ${title}`;
-    const html = `<a href="${escapeHtml(baseUrl)}">${escapeHtml(plainText)}</a>`;
+    const html = buildLink(baseUrl, plainText);
 
     return { plainText, html };
   }
@@ -189,7 +189,8 @@
         'text/html': new Blob([html], { type: 'text/html' }),
       });
       await navigator.clipboard.write([clipboardItem]);
-    } catch {
+    } catch (e) {
+      if (e.name !== 'NotAllowedError' && e.name !== 'SecurityError') throw e;
       // フォールバック: リッチテキストをDOM経由でコピー
       const selection = window.getSelection();
       if (!selection) throw new Error('Clipboard API unavailable');
@@ -225,10 +226,11 @@
     }
   }
 
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+  function buildLink(href, text) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    return a.outerHTML;
   }
 
   function showToast(text) {
