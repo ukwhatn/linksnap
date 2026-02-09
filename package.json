@@ -1,0 +1,15 @@
+{
+  "name": "linksnap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LinkSnap Chrome Extension",
+  "scripts": {
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "format": "biome format --write .",
+    "build": "rm -f linksnap.zip && zip -r linksnap.zip manifest.json service-worker.js content.js github-content.js github-content.css popup.html popup.css popup.js icons/"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4"
+  }
+}
