@@ -31,22 +31,22 @@ async function executeCopy(targetTabId) {
     });
     resolvedTabId = tab?.id;
   }
-  if (!resolvedTabId) return;
+  if (!resolvedTabId) throw new Error('No active tab');
 
   const result = await chrome.storage.sync.get(STORAGE_KEY);
   const settings = result[STORAGE_KEY] || DEFAULT_SETTINGS;
 
-  try {
-    await chrome.scripting.executeScript({
-      target: { tabId: resolvedTabId },
-      files: ['content.js'],
-    });
+  await chrome.scripting.executeScript({
+    target: { tabId: resolvedTabId },
+    files: ['content.js'],
+  });
 
-    await chrome.tabs.sendMessage(resolvedTabId, {
-      action: 'execute-copy',
-      includeDiffStats: settings.includeDiffStats ?? true,
-    });
-  } catch (error) {
-    console.error('[LinkSnap] Copy failed:', error);
+  const response = await chrome.tabs.sendMessage(resolvedTabId, {
+    action: 'execute-copy',
+    includeDiffStats: settings.includeDiffStats ?? true,
+  });
+
+  if (!response?.success) {
+    throw new Error(response?.error || 'Copy failed');
   }
 }

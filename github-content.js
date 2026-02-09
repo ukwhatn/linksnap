@@ -88,6 +88,10 @@
       chrome.runtime.sendMessage(
         { action: 'copy-link-from-button' },
         (response) => {
+          if (chrome.runtime.lastError) {
+            console.error('[LinkSnap]', chrome.runtime.lastError.message);
+            return;
+          }
           if (response?.success) {
             copyIcon.style.display = 'none';
             checkIcon.style.display = 'inline-block';

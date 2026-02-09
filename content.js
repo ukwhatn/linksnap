@@ -191,6 +191,14 @@
       await navigator.clipboard.write([clipboardItem]);
     } catch {
       // フォールバック: リッチテキストをDOM経由でコピー
+      const selection = window.getSelection();
+      if (!selection) throw new Error('Clipboard API unavailable');
+
+      const savedRanges = [];
+      for (let i = 0; i < selection.rangeCount; i++) {
+        savedRanges.push(selection.getRangeAt(i).cloneRange());
+      }
+
       const container = document.createElement('div');
       container.innerHTML = html;
       container.style.position = 'fixed';
@@ -200,13 +208,18 @@
 
       const range = document.createRange();
       range.selectNodeContents(container);
-      const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
 
-      document.execCommand('copy');
+      const ok = document.execCommand('copy');
+
       selection.removeAllRanges();
+      for (const r of savedRanges) {
+        selection.addRange(r);
+      }
       container.remove();
+
+      if (!ok) throw new Error('execCommand copy failed');
     }
   }
 
